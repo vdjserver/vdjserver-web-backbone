@@ -293,7 +293,7 @@ export default Marionette.View.extend({
         },
 
         'change #filter-query-chain-selectpicker': function(e) {
-            this.controller.clearFilter();
+            // this.controller.clearFilter();
             this.controller.switchFilter("receptor_type", $(e.target).val());
             this.controller.showFilter();
         },
@@ -301,7 +301,7 @@ export default Marionette.View.extend({
         'change #filter-query-species-selectpicker': function(e) {
             let species = $(e.target).val();
             if (species == 'any') species = null;
-            this.controller.clearFilter();
+            // this.controller.clearFilter();
             this.controller.switchFilter("host_species", species);
             this.controller.showFilter();
         },
