@@ -34,11 +34,11 @@ import GermlineLabels from 'Scripts/utilities/germline-labels/germline-labels.js
 
 // Filter View
 // toolbar under the navigation bar
-import airrkb_filter_query_template_3 from 'Templates/util/airrkb-filter-query-3.html';
+import airrkb_filter_query_detail_template from 'Templates/util/airrkb-filter-query-detail.html';
 import airrkb_filter_query_summary_template from 'Templates/util/airrkb-filter-query-summary.html';
 export default Marionette.View.extend({
     templates: {
-        detail: Handlebars.compile(airrkb_filter_query_template_3),
+        detail: Handlebars.compile(airrkb_filter_query_detail_template),
         summary: Handlebars.compile(airrkb_filter_query_summary_template)
     },
 
