@@ -34,18 +34,12 @@ import GermlineLabels from 'Scripts/utilities/germline-labels/germline-labels.js
 
 // Filter View
 // toolbar under the navigation bar
-import airrkb_filter_query_summary_template from 'Templates/util/airrkb-filter-query-summary.html';
-import airrkb_filter_query_template from 'Templates/util/airrkb-filter-query.html';
-import airrkb_filter_query_template_2 from 'Templates/util/airrkb-filter-query-2.html';
 import airrkb_filter_query_template_3 from 'Templates/util/airrkb-filter-query-3.html';
-import airrkb_filter_query_template_4 from 'Templates/util/airrkb-filter-query-4.html';
+import airrkb_filter_query_summary_template from 'Templates/util/airrkb-filter-query-summary.html';
 export default Marionette.View.extend({
     templates: {
-        summary: Handlebars.compile(airrkb_filter_query_summary_template),
-        horizontal: Handlebars.compile(airrkb_filter_query_template),
-        vertical: Handlebars.compile(airrkb_filter_query_template_2),
-        horizontal_ig: Handlebars.compile(airrkb_filter_query_template_3),
-        vertical_ig: Handlebars.compile(airrkb_filter_query_template_4),
+        detail: Handlebars.compile(airrkb_filter_query_template_3),
+        summary: Handlebars.compile(airrkb_filter_query_summary_template)
     },
 
     initialize(parameters) {
@@ -59,10 +53,7 @@ export default Marionette.View.extend({
             if (parameters.filters) this.germline_labels = GermlineLabels[this.filters.host_species]
         }
         // Select template
-        if (EnvironmentConfig.airrkb.filter.layout == "horizontal") {this.template = this.templates.horizontal;}
-        if (EnvironmentConfig.airrkb.filter.layout == "vertical") {this.template = this.templates.vertical;}
-        if (EnvironmentConfig.airrkb.filter.layout == "horizontal-ig") {this.template = this.templates.horizontal_ig;}
-        if (EnvironmentConfig.airrkb.filter.layout == "vertical-ig") {this.template = this.templates.vertical_ig;}
+        this.template = this.templates.detail;
         if (parameters)
             if (parameters.controller)
                 if (!parameters.controller.show_filter) {this.template = this.templates.summary;}
