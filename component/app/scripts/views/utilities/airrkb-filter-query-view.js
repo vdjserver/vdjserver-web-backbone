@@ -288,16 +288,19 @@ export default Marionette.View.extend({
 
         'change #filter-query-chain-selectpicker': function(e) {
             // this.controller.clearFilter();
-            this.controller.switchFilter("receptor_type", $(e.target).val());
+            let receptor_type = $(e.target).val();
+            this.controller.switchFilter("receptor_type", receptor_type);
             this.controller.showFilter();
+            this.checkForExample();
         },
 
         'change #filter-query-species-selectpicker': function(e) {
+            // this.controller.clearFilter();
             let species = $(e.target).val();
             if (species == 'any') species = null;
-            // this.controller.clearFilter();
             this.controller.switchFilter("host_species", species);
             this.controller.showFilter();
+            this.checkForExample();
         },
 
 
@@ -520,7 +523,6 @@ export default Marionette.View.extend({
         return this.filters;
     },
 
-
     getSpeciesFromID: function(id){
         if (id === null) 
             return 'Any';
@@ -538,6 +540,18 @@ export default Marionette.View.extend({
         }
         
         return 'Not found';
+    },
+
+    checkForExample: function() {
+        let receptor_type = $('#filter-query-chain-selectpicker').val();
+        let species = $('#filter-query-species-selectpicker').val();
+        if (EnvironmentConfig.airrkb.examples[receptor_type])
+            if (EnvironmentConfig.airrkb.examples[receptor_type][species])
+                $('#filter-query-apply-airrkb-example').attr('disabled', false);
+            else
+                $('#filter-query-apply-airrkb-example').attr('disabled', true);
+        else
+            $('#filter-query-apply-airrkb-example').attr('disabled', true);
     }
 });
 
