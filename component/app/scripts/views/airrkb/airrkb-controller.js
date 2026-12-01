@@ -160,8 +160,13 @@ AirrkbController.prototype = {
                     this.doQuery(akK),
                     this.doQuery(akL)
                 ]);
+
                 ak.add(akK.models);
                 ak.add(akL.models);
+
+                ak.assays = new AKCollection(undefined, {sort_by:'bubble_up'});
+                ak.assays.add(akK.assays.models);
+                ak.assays.add(akL.assays.models);
 
                 this.akResults = ak;
                 this.akResults.calcStatistics(filter);
