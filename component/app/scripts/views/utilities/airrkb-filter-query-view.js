@@ -63,7 +63,9 @@ export default Marionette.View.extend({
         if (EnvironmentConfig.airrkb.filter.layout == "vertical") {this.template = this.templates.vertical;}
         if (EnvironmentConfig.airrkb.filter.layout == "horizontal-ig") {this.template = this.templates.horizontal_ig;}
         if (EnvironmentConfig.airrkb.filter.layout == "vertical-ig") {this.template = this.templates.vertical_ig;}
-        if (parameters.summary) {this.template = this.templates.summary}
+        if (parameters)
+            if (parameters.controller)
+                if (!parameters.controller.show_filter) {this.template = this.templates.summary;}
 
         this.genotype_alleles = [];
     },
@@ -268,13 +270,14 @@ export default Marionette.View.extend({
         'click #filter-query-apply': function(e) {
             if(EnvironmentConfig.debug.airrkb) console.log('apply filter');
             this.controller.applyFilter(this.extractFilters());
+            this.controller.show_filter = false;
             // $('#airrkb-download').removeAttr('disabled');
         },
 
         // when user clicks clear button
         'click #filter-query-clear': function(e) {
             this.controller.clearFilter();
-            this.controller.show_filter = 'true';
+            this.controller.show_filter = true;
             // $('#airrkb-download').attr('disabled', true);
         },
 
