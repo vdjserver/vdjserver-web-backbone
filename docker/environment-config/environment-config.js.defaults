@@ -22,8 +22,17 @@ var EnvironmentConfig = {
         "filter":false,
     },
     "agave": {
+        "maintenanceWarning": false,
         "maintenance": false,
-        "maintenanceMessage": "",
+        "maintenanceType": {
+            "login": false,
+            "filesys": false,
+            "jobs": false,
+            "airrkb": false,
+        },
+        "supMessage": "",
+        "message": "",
+        "subMessage": "",
         "hostname": "https://vdjserver.org",
         "internal": "https://vdjserver.tapis.io",
         "serviceAccountUsername": "vdj",

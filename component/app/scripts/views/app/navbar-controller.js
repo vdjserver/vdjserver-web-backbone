@@ -43,13 +43,25 @@ var NavigationMessageBarView = Marionette.View.extend({
         if(parameters.supMessage) this.supMessage = parameters.supMessage;
         if(parameters.message) this.message = parameters.message;
         if(parameters.subMessage) this.subMessage = parameters.subMessage;
+
+        // set banner type. user defined > env alert > env warning
+        if(parameters.alertClass)
+            this.alertClass = parameters.alertClass;
+        else
+            if (EnvironmentConfig.agave.maintenance)
+                this.alertClass = 'nav-alert';
+            else if (EnvironmentConfig.agave.maintenanceWarning)
+                this.alertClass = 'nav-warning';
+            else
+                this.alertClass = 'nav-alert';
     },
 
     templateContext: function() {
         return {
+            alertClass: this.alertClass,
             supMessage: this.supMessage,
             message: this.message,
-            subMessage: this.subMessage
+            subMessage: this.subMessage,
         }
     },
 });
@@ -65,6 +77,10 @@ var NavigationBarView = Marionette.View.extend({
     },
 
     templateContext() {
+        let login_url = EnvironmentConfig.agave.internal + '/v3/oauth2/authorize?client_id='
+            + EnvironmentConfig.vdjApi.clientID + '&redirect_uri=' + EnvironmentConfig.agave.hostname + '/oauth2/callback'
+            + '&response_type=code';
+
         let display_name = App.Agave.token().get('username');
         //Display priority: first and last; first only; last only; username only
         if (App.AppController.userProfile) { //make sure the profile is not null
@@ -86,7 +102,11 @@ var NavigationBarView = Marionette.View.extend({
             admin_account: App.Agave.token().isAdmin(App.AppController.userProfile),
             display_name: display_name,
             vdj_version: vdj_version,
-            location: window.location
+            location: window.location,
+            login_url: login_url,
+            login_maintenance: (EnvironmentConfig.agave.maintenance && EnvironmentConfig.agave.maintenanceType.login),
+            airrkb_maintenance: (EnvironmentConfig.agave.maintenance && EnvironmentConfig.agave.maintenanceType.airrkb),
+            filesys_maintenance: (EnvironmentConfig.agave.maintenance && EnvironmentConfig.agave.maintenanceType.filesys),
         };
     },
 });
@@ -172,15 +192,23 @@ export default Marionette.View.extend({
             }
         }
 
-        if (EnvironmentConfig.agave.maintenance) {
-            var maintenanceMessage = EnvironmentConfig.agave.maintenanceMessage;
-            if ((EnvironmentConfig.agave.maintenance) && (maintenanceMessage == 0))
-                maintenanceMessage = "VDJServer is currently undergoing maintenance."
+        const maintenance = EnvironmentConfig.agave.maintenance;
+        const maintenanceWarning = EnvironmentConfig.agave.maintenanceWarning;
+        if (maintenance || maintenanceWarning) {
+            var supMessage = EnvironmentConfig.agave.supMessage;
+            var message = EnvironmentConfig.agave.message;
+            var subMessage = EnvironmentConfig.agave.subMessage;
+            if ((maintenance || maintenanceWarning) && (supMessage == 0))
+                supMessage = "VDJServer is currently undergoing maintenance.";
+            if ((maintenance || maintenanceWarning) && (message == 0))
+                message = "Some features may currently not be available.";
+            if ((maintenance || maintenanceWarning) && (subMessage == 0))
+                subMessage = "Please try again later.";
 
             this.showMessageBar(new NavigationMessageBarView({
-                'supMessage':'VDJServer is currently undergoing maintenance.',
-                'message':maintenanceMessage,
-                'subMessage':'Please try again later.'
+                'supMessage': supMessage,
+                'message': message,
+                'subMessage': subMessage
             }))
         }
         
