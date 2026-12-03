@@ -171,6 +171,18 @@ export default Marionette.View.extend({
                 this.emptyMessageBar();
             }
         }
+
+        if (EnvironmentConfig.agave.maintenance) {
+            var maintenanceMessage = EnvironmentConfig.agave.maintenanceMessage;
+            if ((EnvironmentConfig.agave.maintenance) && (maintenanceMessage == 0))
+                maintenanceMessage = "VDJServer is currently undergoing maintenance."
+
+            this.showMessageBar(new NavigationMessageBarView({
+                'supMessage':'VDJServer is currently undergoing maintenance.',
+                'message':maintenanceMessage,
+                'subMessage':'Please try again later.'
+            }))
+        }
         
     },
 
