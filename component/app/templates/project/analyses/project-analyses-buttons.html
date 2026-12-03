@@ -28,7 +28,7 @@
 
         <div class="btn-group" role="group" aria-label="Button group">
             <div class="dropdown">
-              <button class="btn btn-create dropdown-toggle general-buttons-margin-right" type="button" id="project-analyses-templates" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" {{#if jobs_maintenance}}disabled{{/if}} disabled>
+              <button class="btn btn-create dropdown-toggle general-buttons-margin-right" type="button" id="project-analyses-templates" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" disabled>
                 Templates
               </button>
               <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
@@ -51,7 +51,7 @@
 
         <div class="btn-group" role="group" aria-label="Button group">
             <div class="dropdown">
-              <button class="btn btn-create dropdown-toggle general-buttons-margin-right" type="button" id="project-workflow-add" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" {{#if jobs_maintenance}}disabled{{/if}} disabled>
+              <button class="btn btn-create dropdown-toggle general-buttons-margin-right" type="button" id="project-workflow-add" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" disabled>
                 Create Workflow Analysis
               </button>
               <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
@@ -66,7 +66,7 @@
           
           <div class="btn-group" role="group" aria-label="Button group">
             <div class="dropdown">
-              <button class="btn btn-create dropdown-toggle general-buttons-margin-right" type="button" id="project-tool-add" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" {{#if jobs_maintenance}}disabled{{/if}}>
+              <button class="btn btn-create dropdown-toggle general-buttons-margin-right" type="button" id="project-tool-add" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 Create Single-Tool Analysis
               </button>
               <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
@@ -86,7 +86,7 @@
       </div>
 
       <div class="btn-group" role="group" aria-label="Button group">
-          <button type="button" {{#if has_edits}} class="btn btn-save btn-glow general-buttons-margin-left" {{else}} class="btn btn-save general-buttons-margin-left"{{/if}} id="project-analyses-save-changes" {{#unless has_edits}}disabled{{/unless}}>Validate and Run Analyses</button>
+          <button type="button" {{#if has_edits}} class="btn btn-save btn-glow general-buttons-margin-left" {{else}} class="btn btn-save general-buttons-margin-left"{{/if}} id="project-analyses-save-changes" {{#if (or (ifFalse has_edits) (ifTrue jobs_maintenance))}}disabled{{/if}}>Validate and Run Analyses</button>
       </div>
   </div>
 
