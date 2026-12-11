@@ -136,6 +136,53 @@ AirrkbController.prototype = {
 
     },
 
+    multiQueryAK: async function(filter) {
+        // generate collection with the API query based upon the filters
+        this.projectView.receptor_type = filter.receptor_type;
+        this.projectView.showLoading();
+        
+        var ak = new AKCollection(undefined, {sort_by:'bubble_up'});
+
+        if (filter.receptor_type === 'heavy-kl') {
+            var akK = new AKCollection(undefined, {sort_by:'bubble_up'});
+            var akL = new AKCollection(undefined, {sort_by:'bubble_up'});
+
+            const filterK = { ...filter, receptor_type: 'heavy-kappa' };
+            const filterL = { ...filter, receptor_type: 'heavy-lambda' };
+
+            akK.addFilters(filterK);
+            akL.addFilters(filterL);
+
+            this.akResults = null;
+
+            try {
+                await Promise.all([
+                    this.doQuery(akK),
+                    this.doQuery(akL)
+                ]);
+
+                ak.add(akK.models);
+                ak.add(akL.models);
+
+                ak.assays = new AKCollection(undefined, {sort_by:'bubble_up'});
+                ak.assays.add(akK.assays.models);
+                ak.assays.add(akL.assays.models);
+
+                this.akResults = ak;
+                this.akResults.calcStatistics(filter);
+
+                if(EnvironmentConfig.debug.airrkb) console.log('akResults', ak);
+                this.showResultsPage();
+            } catch(error) {
+                if(EnvironmentConfig.debug.airrkb) console.log('error from query: ' + JSON.stringify(error));
+                this.akResults = null;
+                this.projectView.showError();
+            }
+        } else {
+            this.queryAK(filter);
+        }
+    },
+
     lazyLoadOntologyData: async function() {
         // query ontology collections
         var tissueAK = new AKOntologyCollection(undefined, {ontology_field:'tissue'});
@@ -160,7 +207,11 @@ AirrkbController.prototype = {
 
     applyFilter: function(filter) {
         if (filter) {
-            this.queryAK(filter);
+            if (filter.receptor_type !== 'heavy-kl') {
+                this.queryAK(filter);
+            } else {
+                this.multiQueryAK(filter);
+            }
             this.projectView.init_stats = false;
         } else {
             this.akResults = null;

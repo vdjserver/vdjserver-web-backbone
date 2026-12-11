@@ -76,24 +76,8 @@ AirrkbFilterController.prototype = {
     },
 
     showFilter() {
-        if (this.controller.akResults) {
-            this.mainView = new AirrkbFilterQueryView({controller: this, model: this.filter_model, filters: this.filters, summary: true});
-            App.AppController.navController.setFilterBar(this.mainView, this, this.show_filter);
-        } else {
-            // this.show_filter=true;
-            this.mainView = new AirrkbFilterQueryView({controller: this, model: this.filter_model, filters: this.filters, summary: false});
-            App.AppController.navController.setFilterBar(this.mainView, this, this.show_filter);
-        }
-    },
-    
-    showSummary(status) {
-        if (status) {
-            this.mainView = new AirrkbFilterQueryView({controller: this, model: this.filter_model, filters: this.filters, summary: false});
-            App.AppController.navController.setFilterBar(this.mainView, this, this.show_filter);
-        } else {
-            this.mainView = new AirrkbFilterQueryView({controller: this, model: this.filter_model, filters: this.filters, summary: true});
-            App.AppController.navController.setFilterBar(this.mainView, this, this.show_filter);
-        }
+        this.mainView = new AirrkbFilterQueryView({controller: this, model: this.filter_model, filters: this.filters});
+        App.AppController.navController.setFilterBar(this.mainView, this, this.show_filter);
     },
 
     clearFilter() {
@@ -111,15 +95,20 @@ AirrkbFilterController.prototype = {
 
     switchFilter(element, val) {
         this.filters[element] = val;
-        this.filters.v1 = null;
-        if (this.filters.v1_optgroup) delete this.filters.v1_optgroup;
-        this.filters.j1 = null;
-        if (this.filters.j1_optgroup) delete this.filters.j1_optgroup;
-        
-        this.filters.v2 = null;
-        if (this.filters.v2_optgroup) delete this.filters.v2_optgroup;
-        this.filters.j2 = null;
-        if (this.filters.j2_optgroup) delete this.filters.j2_optgroup;
+
+        if (element == 'receptor_type' || element == 'host_species') {
+            this.filters.junction1 = null;
+            this.filters.v1 = null;
+            if (this.filters.v1_optgroup) delete this.filters.v1_optgroup;
+            this.filters.j1 = null;
+            if (this.filters.j1_optgroup) delete this.filters.j1_optgroup;
+            
+            this.filters.junction2 = null;
+            this.filters.v2 = null;
+            if (this.filters.v2_optgroup) delete this.filters.v2_optgroup;
+            this.filters.j2 = null;
+            if (this.filters.j2_optgroup) delete this.filters.j2_optgroup;
+        }
         
         this.mainView = new AirrkbFilterQueryView({controller: this, model: this.filter_model, filters: this.filters});
         App.AppController.navController.setFilterBar(this.mainView, this, this.show_filter);
@@ -138,7 +127,7 @@ AirrkbFilterController.prototype = {
 
     didToggleFilterBar: function(status) {
         this.show_filter = status;
-        this.showSummary(this.show_filter);
+        this.showFilter();
     },
 
 };
