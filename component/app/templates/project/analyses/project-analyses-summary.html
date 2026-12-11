@@ -23,18 +23,18 @@ Repertoire analysis  summary view
                                 <button type="button" class="dropdown-item" name="{{uuid}}" id="project-analysis-show-detail" {{#ifEquals view_mode "edit"}}disabled{{/ifEquals}}>
                                     <i class="fas fa-info-circle fa-fw image-vdj-green" aria-hidden="true"></i> Analysis Detail
                                 </button>
-                                <button type="button" class="dropdown-item" name="{{uuid}}" id="project-analysis-copy-uuid">
+                                <button type="button" class="dropdown-item" name="{{uuid}}" id="project-analysis-copy-uuid" {{#if filesys_maintenance}}disabled{{/if}}>
                                     <i class="fas fa-info-circle fa-fw image-vdj-green" aria-hidden="true"></i> Copy Analysis UUID to Clipboard
                                 </button>
                                 <div class="dropdown-divider" width="10%"></div>
-                                <button type="button" class="dropdown-item" name="{{uuid}}" id="project-analysis-toggle-primary">
+                                <button type="button" class="dropdown-item" name="{{uuid}}" id="project-analysis-toggle-primary" {{#if filesys_maintenance}}disabled{{/if}}></button>>
                                     <i class="fa fa-plus fa-fw image-vdj-darkblue" aria-hidden="true"></i> Toggle Primary Analysis
                                 </button>
-                                <button type="button" class="dropdown-item" name="{{uuid}}" id="project-analysis-duplicate">
+                                <button type="button" class="dropdown-item" name="{{uuid}}" id="project-analysis-duplicate" {{#if jobs_maintenance}}disabled{{/if}}></button>>
                                     <i class="fa fa-copy fa-fw image-vdj-darkblue" aria-hidden="true"></i> Duplicate Analysis
                                 </button>
                                 <div class="dropdown-divider" width="10%"></div>
-                                <button type="button" class="dropdown-item" name="{{uuid}}" id="project-analysis-archive">
+                                <button type="button" class="dropdown-item" name="{{uuid}}" id="project-analysis-archive" {{#if filesys_maintenance}}disabled{{/if}}></button>>
                                     <i class="fa fa-trash fa-fw image-vdj-red" aria-hidden="true"></i> Archive Analysis
                                 </button>
                             </div>

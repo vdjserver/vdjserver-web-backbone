@@ -29,10 +29,10 @@
                 </li>
                 {{/if}}
                 <li class="nav-item">
-                    <a class="nav-link" href="/airrkb/">AIRR Knowledge</a>
+                    <a class="nav-link" {{#if airrkb_maintenance}}aria-disabled="true"{{else}}href="airrkb/"{{/if}}>AIRR Knowledge</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/community/">Community Data</a>
+                    <a class="nav-link" {{#if filesys_maintenance}}aria-disabled="true"{{else}}href="community/"{{/if}}>Community Data</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" target="_blank" href="https://vdjserver.readthedocs.io/">Documentation</a>
@@ -83,7 +83,7 @@
                 </li>
                 {{else}}
                 <li class="nav-item">
-                    <a class="nav-link" href="/">Login</a>
+                    <a class="nav-link" {{#if (or login_maintenance filesys_maintenance)}}aria-disabled="true"{{else}}href="{{login_url}}"{{/if}}>Login</a>
                 </li>
                 {{/if}}
             </ul>

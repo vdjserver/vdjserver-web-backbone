@@ -327,7 +327,9 @@ var AnalysisDetailView = Marionette.View.extend({
             allow_analysis_input,
             analysis_list: analysis_list,
             is_complete: true,
-            used: used
+            used: used,
+            jobs_maintenance: EnvironmentConfig.agave.maintenance && EnvironmentConfig.agave.maintenanceType.jobs,
+            filesys_maintenance: EnvironmentConfig.agave.maintenance && EnvironmentConfig.agave.maintenanceType.filesys
         }
     },
 

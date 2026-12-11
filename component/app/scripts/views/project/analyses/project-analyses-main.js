@@ -81,8 +81,9 @@ var ProjectAnalysesButtonView = Marionette.View.extend({
         return {
             current_sort: current_sort,
             has_edits: this.controller.has_edits,
-            workflows: workflowArr, 
-            single_tools: singleToolArr, 
+            workflows: workflowArr,
+            single_tools: singleToolArr,
+            jobs_maintenance: (EnvironmentConfig.agave.maintenance && EnvironmentConfig.agave.maintenanceType.jobs)
         }
     },
 

@@ -1,16 +1,5 @@
 <div class="home-view">
 <div class="container" style="position: relative; max-height: 100vh;">
-
-    {{#if maintenance}}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="alert alert-danger">
-                ALERT: {{maintenanceMessage}}
-            </div>
-        </div>
-    </div>
-    {{/if}}
-
     <div class="row header" style="margin-top:5%">
         <div class="col-md-6">
             <div class="home-science-image">
@@ -28,17 +17,9 @@
                         <a href="mailto:vdjserver@utsouthwestern.edu?subject=Share my data in VDJServer">Email</a> or <a href="feedback" id="sendFeedback-link">Send Feedback</a> for assistance.
                     </p>
 
-                    {{#if maintenance}}
-                    <div class="form-group">
-                        <div class="alert alert-danger">
-                        Login is disabled.
-                        </div>
-                    </div>
-                    {{/if}}
-
                     <div class="form-group">
                         <b>Login to the VDJServer Analysis Portal.</b>
-                        <a class="btn btn-primary login-button w-100" id="external-login" href="{{login_url}}" {{#if maintenance}}disabled{{/if}}>Login with GitHub, Google, ORCID, others</a>
+                        <a class="btn btn-primary login-button w-100" id="external-login" {{#if (or login_maintenance filesys_maintenance)}}aria-disabled="true"{{else}}href="{{login_url}}"{{/if}}>Login with GitHub, Google, ORCID, others</a>
                         Redirects to Tapis (TACC) for authentication.
                     </div>
                     <hr>
@@ -46,7 +27,7 @@
                     <div class="form-group">
                         <!-- <b>AIRR Knowledge</b> is an integrated resource of cross-repository adaptive immune receptor, MHC, epitope, and repertoire data.  -->
                         <b>AIRR Knowledge</b> <a target="_blank" href="https://airr-knowledge.org/" id="AIRR-knows-link">(AKC)</a> is an integrated resource of immune receptor, antigen specificity, and genotype data.
-                        <a class="btn btn-primary airrkb-button w-100" id="airrkb-nav" href="airrkb/" {{#if maintenance}}disabled{{/if}}>Query AIRR Knowledge (No Login Required)</a>
+                        <a class="btn btn-primary airrkb-button w-100" id="airrkb-nav" {{#if airrkb_maintenance}}aria-disabled="true"{{else}}href="airrkb/"{{/if}}>Query AIRR Knowledge (No Login Required)</a>
                     </div>
                     <hr>
 
@@ -54,7 +35,7 @@
                         <!-- VDJServer's <b>Community Data Portal</b> is part of the <a target="_blank" href="https://docs.airr-community.org/en/stable/api/adc.html" id="AIRRDC-link">AIRR Data Commons</a>. -->
                         <!-- VDJServer's <b>Community Data Portal</b> provides a GUI for querying the <a target="_blank" href="https://docs.airr-community.org/en/stable/api/adc.html" id="AIRRDC-link">AIRR Data Commons</a>. -->
                         VDJServer's <b>Community Data Portal</b> is a data repository in the <a target="_blank" href="https://docs.airr-community.org/en/stable/api/adc.html" id="AIRRDC-link">AIRR Data Commons</a>.
-                        <a class="btn btn-primary community-data-button w-100" id="community-data-nav" href="community/" {{#if maintenance}}disabled{{/if}}>Query AIRR Data Commons (No Login Required)</a>
+                        <a class="btn btn-primary community-data-button w-100" id="community-data-nav" {{#if filesys_maintenance}}aria-disabled="true"{{else}}href="community/"{{/if}}>Query AIRR Data Commons (No Login Required)</a>
                     </div>
                 </form>
 

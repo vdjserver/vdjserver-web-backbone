@@ -34,18 +34,12 @@ import GermlineLabels from 'Scripts/utilities/germline-labels/germline-labels.js
 
 // Filter View
 // toolbar under the navigation bar
+import airrkb_filter_query_detail_template from 'Templates/util/airrkb-filter-query-detail.html';
 import airrkb_filter_query_summary_template from 'Templates/util/airrkb-filter-query-summary.html';
-import airrkb_filter_query_template from 'Templates/util/airrkb-filter-query.html';
-import airrkb_filter_query_template_2 from 'Templates/util/airrkb-filter-query-2.html';
-import airrkb_filter_query_template_3 from 'Templates/util/airrkb-filter-query-3.html';
-import airrkb_filter_query_template_4 from 'Templates/util/airrkb-filter-query-4.html';
 export default Marionette.View.extend({
     templates: {
-        summary: Handlebars.compile(airrkb_filter_query_summary_template),
-        horizontal: Handlebars.compile(airrkb_filter_query_template),
-        vertical: Handlebars.compile(airrkb_filter_query_template_2),
-        horizontal_ig: Handlebars.compile(airrkb_filter_query_template_3),
-        vertical_ig: Handlebars.compile(airrkb_filter_query_template_4),
+        detail: Handlebars.compile(airrkb_filter_query_detail_template),
+        summary: Handlebars.compile(airrkb_filter_query_summary_template)
     },
 
     initialize(parameters) {
@@ -59,11 +53,10 @@ export default Marionette.View.extend({
             if (parameters.filters) this.germline_labels = GermlineLabels[this.filters.host_species]
         }
         // Select template
-        if (EnvironmentConfig.airrkb.filter.layout == "horizontal") {this.template = this.templates.horizontal;}
-        if (EnvironmentConfig.airrkb.filter.layout == "vertical") {this.template = this.templates.vertical;}
-        if (EnvironmentConfig.airrkb.filter.layout == "horizontal-ig") {this.template = this.templates.horizontal_ig;}
-        if (EnvironmentConfig.airrkb.filter.layout == "vertical-ig") {this.template = this.templates.vertical_ig;}
-        if (parameters.summary) {this.template = this.templates.summary}
+        this.template = this.templates.detail;
+        if (parameters)
+            if (parameters.controller)
+                if (!parameters.controller.show_filter) {this.template = this.templates.summary;}
 
         this.genotype_alleles = [];
     },
@@ -108,11 +101,17 @@ export default Marionette.View.extend({
             }
         }
 
+        var genotype_allele_set_display = null;
+        if (this.filters.genotype_allele_set)
+            if (this.filters.genotype_allele_set.length > 3) genotype_allele_set_display = this.filters.genotype_allele_set.length + ' alleles selected';
+            else genotype_allele_set_display = this.filters.genotype_allele_set;
+
         return {
             filters: this.filters,
             species: this.getSpeciesFromID(this.filters['host_species']),
             germline_labels: this.germline_labels,
-            genotype_alleles: this.genotype_alleles
+            genotype_alleles: this.genotype_alleles,
+            genotype_allele_set_display: genotype_allele_set_display
         }
 
     },
@@ -262,13 +261,14 @@ export default Marionette.View.extend({
         'click #filter-query-apply': function(e) {
             if(EnvironmentConfig.debug.airrkb) console.log('apply filter');
             this.controller.applyFilter(this.extractFilters());
+            this.controller.show_filter = false;
             // $('#airrkb-download').removeAttr('disabled');
         },
 
         // when user clicks clear button
         'click #filter-query-clear': function(e) {
             this.controller.clearFilter();
-            this.controller.show_filter = 'true';
+            this.controller.show_filter = true;
             // $('#airrkb-download').attr('disabled', true);
         },
 
@@ -287,17 +287,20 @@ export default Marionette.View.extend({
         },
 
         'change #filter-query-chain-selectpicker': function(e) {
-            this.controller.clearFilter();
-            this.controller.switchFilter("receptor_type", $(e.target).val());
+            // this.controller.clearFilter();
+            let receptor_type = $(e.target).val();
+            this.controller.switchFilter("receptor_type", receptor_type);
             this.controller.showFilter();
+            this.checkForExample();
         },
 
         'change #filter-query-species-selectpicker': function(e) {
+            // this.controller.clearFilter();
             let species = $(e.target).val();
             if (species == 'any') species = null;
-            this.controller.clearFilter();
             this.controller.switchFilter("host_species", species);
             this.controller.showFilter();
+            this.checkForExample();
         },
 
 
@@ -520,7 +523,6 @@ export default Marionette.View.extend({
         return this.filters;
     },
 
-
     getSpeciesFromID: function(id){
         if (id === null) 
             return 'Any';
@@ -538,6 +540,18 @@ export default Marionette.View.extend({
         }
         
         return 'Not found';
+    },
+
+    checkForExample: function() {
+        let receptor_type = $('#filter-query-chain-selectpicker').val();
+        let species = $('#filter-query-species-selectpicker').val();
+        if (EnvironmentConfig.airrkb.examples[receptor_type])
+            if (EnvironmentConfig.airrkb.examples[receptor_type][species])
+                $('#filter-query-apply-airrkb-example').attr('disabled', false);
+            else
+                $('#filter-query-apply-airrkb-example').attr('disabled', true);
+        else
+            $('#filter-query-apply-airrkb-example').attr('disabled', true);
     }
 });
 

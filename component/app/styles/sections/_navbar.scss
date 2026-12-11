@@ -178,7 +178,10 @@ a.remove-filter {
     background-color: transparent;
 }
 .nav-alert {
-    background-color: $vdj-red;
+    background-color: map-get($theme-colors, 'alert');
+}
+.nav-warning {
+    background-color: map-get($theme-colors, 'warning');
 }
 .nav-supmessage {
     display: flex;
@@ -186,7 +189,7 @@ a.remove-filter {
     justify-content: center;
     text-align: center;
     color: $text-white;
-    font-size: 40px;
+    font-size: 32px;
     font-weight: bold;
 }
 
