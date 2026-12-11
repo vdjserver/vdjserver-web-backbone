@@ -32,17 +32,17 @@
                 Templates
               </button>
               <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
-                <button class="dropdown-item" type="button" id="project-analyses-show-templates" name="name">
+                <button class="dropdown-item" type="button" id="project-analyses-show-templates" name="name" {{#if jobs_maintenance}}disabled{{/if}}>
                     Show Templates
                 </button>
-                <button class="dropdown-item" type="button" id="project-analyses-hide-templates" name="name" hidden>
+                <button class="dropdown-item" type="button" id="project-analyses-hide-templates" name="name" {{#if jobs_maintenance}}disabled{{/if}} hidden>
                     Hide Templates
                 </button>
-                <button class="dropdown-item" type="button" id="project-analyses-new-template" name="name">
+                <button class="dropdown-item" type="button" id="project-analyses-new-template" name="name" {{#if jobs_maintenance}}disabled{{/if}}>
                     New Blank Template
                 </button>
                 <div class="dropdown-divider"></div>
-                <button class="dropdown-item" type="button" id="project-analyses-template-name" name="newest">
+                <button class="dropdown-item" type="button" id="project-analyses-template-name" name="newest" {{#if jobs_maintenance}}disabled{{/if}}>
                     Create Analyses from NAME Template
                 </button>
               </div>
@@ -56,7 +56,7 @@
               </button>
               <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
                 {{#each workflows}}
-                  <button class="dropdown-item" type="button" id="project-analysis-new-select" name="{{this.html_id}}">
+                  <button class="dropdown-item" type="button" id="project-analysis-new-select" name="{{this.html_id}}" {{#if ../jobs_maintenance}}disabled{{/if}}>
                     New {{this.name}}
                   </button>
                 {{/each}}
@@ -71,7 +71,7 @@
               </button>
               <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
                 {{#each single_tools}}
-                  <button class="dropdown-item project-workflow-select" type="button" id="project-analysis-new-select" name="{{this.html_id}}">
+                  <button class="dropdown-item project-workflow-select" type="button" id="project-analysis-new-select" name="{{this.html_id}}" {{#if ../jobs_maintenance}}disabled{{/if}}>
                     New {{this.name}} Analysis - Version {{this.version}}
                   </button>
                 {{/each}}
@@ -86,7 +86,7 @@
       </div>
 
       <div class="btn-group" role="group" aria-label="Button group">
-          <button type="button" {{#if has_edits}} class="btn btn-save btn-glow general-buttons-margin-left" {{else}} class="btn btn-save general-buttons-margin-left"{{/if}} id="project-analyses-save-changes" {{#unless has_edits}}disabled{{/unless}}>Validate and Run Analyses</button>
+          <button type="button" {{#if has_edits}} class="btn btn-save btn-glow general-buttons-margin-left" {{else}} class="btn btn-save general-buttons-margin-left"{{/if}} id="project-analyses-save-changes" {{#if (or (ifFalse has_edits) (ifTrue jobs_maintenance))}}disabled{{/if}}>Validate and Run Analyses</button>
       </div>
   </div>
 

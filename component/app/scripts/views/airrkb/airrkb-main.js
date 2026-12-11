@@ -267,10 +267,6 @@ export var AirrkbMainView = Marionette.View.extend({
     },
     
     showChart(statistics) {
-        // Hide search field
-        if(this.summary) this.controller.airrkbFilterController.summary = false
-        else this.controller.airrkbFilterController.summary = true;
-        
         // Show stats field
         this.updateCharts(statistics);
         App.AppController.navController.setStatisticsBarStatus(true);

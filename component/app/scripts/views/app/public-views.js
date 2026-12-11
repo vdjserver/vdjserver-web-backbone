@@ -41,19 +41,14 @@ export default Marionette.View.extend({
     },
 
     templateContext() {
-        var maintenanceMessage = EnvironmentConfig.agave.maintenanceMessage;
-        if ((EnvironmentConfig.agave.maintenance)
-            && (maintenanceMessage.length == 0)) {
-            maintenanceMessage = "VDJServer is currently undergoing maintenance."
-        }
-
         let login_url = EnvironmentConfig.agave.internal + '/v3/oauth2/authorize?client_id='
             + EnvironmentConfig.vdjApi.clientID + '&redirect_uri=' + EnvironmentConfig.agave.hostname + '/oauth2/callback'
             + '&response_type=code';
 
         return {
-            maintenance: EnvironmentConfig.agave.maintenance,
-            maintenanceMessage: maintenanceMessage,
+            login_maintenance: (EnvironmentConfig.agave.maintenance && EnvironmentConfig.agave.maintenanceType.login),
+            airrkb_maintenance: (EnvironmentConfig.agave.maintenance && EnvironmentConfig.agave.maintenanceType.airrkb),
+            filesys_maintenance: (EnvironmentConfig.agave.maintenance && EnvironmentConfig.agave.maintenanceType.filesys),
             login_url: login_url
         }
     },
@@ -63,6 +58,10 @@ export default Marionette.View.extend({
 //        'click #external-login': 'oauthLogin',
         'click #create-account': 'createAccount',
     },
+
+    // onAttach: function() {
+    //     window.scrollTo({ top: 0, behavior: "smooth" });
+    // },
 
     // handle create account button click
     createAccount: function(e) {
