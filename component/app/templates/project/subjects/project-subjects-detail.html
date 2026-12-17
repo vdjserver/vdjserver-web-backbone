@@ -31,6 +31,12 @@
                             <button type="button" class="dropdown-item" name="{{uuid}}" id="project-subject-duplicate">
                                 <i class="fa fa-copy fa-fw image-vdj-darkblue" aria-hidden="true"></i> Duplicate Subject
                             </button>
+                            <button type="button" class="dropdown-item" name="{{uuid}}" id="project-subject-add-genotype" disabled>
+                                <i class="fa fa-plus fa-fw image-vdj-darkblue" aria-hidden="true"></i> Add Genotype
+                            </button>
+                            <button type="button" class="dropdown-item" name="{{uuid}}" id="project-subject-delete-genotype" hidden>
+                                <i class="fa fa-trash fa-fw image-vdj-red" aria-hidden="true"></i> Delete Genotype
+                            </button>
                             <button type="button" class="dropdown-item" name="{{uuid}}" id="project-subject-add-diagnosis">
                                 <i class="fa fa-plus fa-fw image-vdj-darkblue" aria-hidden="true"></i> Add Diagnosis
                             </button>
@@ -259,6 +265,45 @@
                     </div>
                 </div>
 
+                <div class="form-group col-md-3">
+                    <label for="linked_subjects">
+                        <span>
+                            <!-- Tooltip -->
+                        {{{FieldStar "Subject" "linked_subjects"}}}
+                        </span>
+                        <!-- Popover -->
+                        {{{FieldHelpPopover "Subject" "linked_subjects"}}}
+                        Linked Subject:
+                    </label>
+                    <select class="custom-select value-select" name="linked_subjects" id="linked_subjects" {{#ifEquals view_mode "detail"}}disabled{{/ifEquals}}>
+                        {{#each subject_ids}}
+                            <option id="{{this}}" value="{{this}}" {{#ifEquals this ../value.linked_subjects}}selected{{/ifEquals}}>{{this}}</option>
+                        {{/each}}
+                        <option id="" value="" {{#unless value.linked_subjects}}selected{{/unless}}>null</option>
+                    </select>
+                    <div class="invalid-feedback">
+                        Please enter a valid Linked Subject.
+                    </div>
+                </div>
+
+                <div class="form-group col-md-3">
+                    <label for="link_type">
+                        <span>
+                            <!-- Tooltip -->
+                        {{{FieldStar "Subject" "link_type"}}}
+                        </span>
+                        <!-- Popover -->
+                        {{{FieldHelpPopover "Subject" "link_type"}}}
+                        Link Type:
+                    </label>
+                    <input type="text" class="form-control form-control-subject" name="link_type" id="link_type" placeholder="" value="{{value.link_type}}" {{#ifEquals view_mode "detail"}}readonly{{/ifEquals}}>
+                    <div class="invalid-feedback">
+                        Please enter valid a Link Type.
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row project-subject-row" id='human_specific_traits' {{#ifNot value.species "NCBITAXON:9606"}}hidden{{/ifNot}}>
                 <div class="form-group col-md-2">
                     <label for="race">
                         <span>
@@ -306,80 +351,196 @@
                 </div>
             </div>
 
-            <div class="form-row project-subject-row">
-                <div class="form-group col-md-3">
-                    <label for="linked_subjects">
-                        <span>
-                            <!-- Tooltip -->
-                        {{{FieldStar "Subject" "linked_subjects"}}}
-                        </span>
-                        <!-- Popover -->
-                        {{{FieldHelpPopover "Subject" "linked_subjects"}}}
-                        Linked Subject:
-                    </label>
-                    <select class="custom-select value-select" name="linked_subjects" id="linked_subjects" {{#ifEquals view_mode "detail"}}disabled{{/ifEquals}}>
-                        {{#each subject_ids}}
-                            <option id="{{this}}" value="{{this}}" {{#ifEquals this ../value.linked_subjects}}selected{{/ifEquals}}>{{this}}</option>
-                        {{/each}}
-                        <option id="" value="" {{#unless value.linked_subjects}}selected{{/unless}}>null</option>
-                    </select>
-                    <div class="invalid-feedback">
-                        Please enter a valid Linked Subject.
+            <div id="genotype" hidden>
+                <div class="form-row project-subject-row" id="genotype-titles">
+                    <div class="col-md-1 form-group form-group"><b>Genotype:</b></div>
+                    <div class="col-md form-group form-group" style="text-align: center;">TRA</div>
+                    <div class="col-md form-group form-group" style="text-align: center;">TRB</div>
+                    <div class="col-md form-group form-group" style="text-align: center;">TRG</div>
+                    <div class="col-md form-group form-group" style="text-align: center;">TRD</div>
+                    <div class="col-md form-group form-group" style="text-align: center;">IGH</div>
+                    <div class="col-md form-group form-group" style="text-align: center;">IGK</div>
+                    <div class="col-md form-group form-group" style="text-align: center;">IGL</div>
+                </div>
+                <div class="form-row project-subject-row" id="genotype-documented">
+                    <div class="col-md-1 form-group form-group" style="display: flex; align-items: center;">Documented:</div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-documented-tra" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-documented-trb" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-documented-trg" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-documented-trd" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-documented-igh" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-documented-igk" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-documented-igl" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
                     </div>
                 </div>
-
-                <div class="form-group col-md-3">
-                    <label for="link_type">
-                        <span>
-                            <!-- Tooltip -->
-                        {{{FieldStar "Subject" "link_type"}}}
-                        </span>
-                        <!-- Popover -->
-                        {{{FieldHelpPopover "Subject" "link_type"}}}
-                        Link Type:
-                    </label>
-                    <input type="text" class="form-control form-control-subject" name="link_type" id="link_type" placeholder="" value="{{value.link_type}}" {{#ifEquals view_mode "detail"}}readonly{{/ifEquals}}>
-                    <div class="invalid-feedback">
-                        Please enter valid a Link Type.
+                <div class="form-row project-subject-row" id="genotype-deleted">
+                    <div class="col-md-1 form-group form-group" style="display: flex; align-items: center;">Deleted:</div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-deleted-tra" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-deleted-trb" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-deleted-trg" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-deleted-trd" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-deleted-igh" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-deleted-igk" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-deleted-igl" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3">
+                            <optgroup label="V"></optgroup>
+                            <optgroup label="J"></optgroup>
+                        </select>
                     </div>
                 </div>
-
-                <div class="form-group col-md-3">
-                    <label for="vdj_genotype">
-                        <!-- <span> -->
-                            <!-- Tooltip -->
-                        <!-- {{{FieldStar "CellProcessing" "vdj_genotype"}}} -->
-                        <!-- </span> -->
-                        <!-- Popover -->
-                        <!-- {{{FieldHelpPopover "CellProcessing" "vdj_genotype"}}} -->
-                        VDJ Genotype:
-                    </label>
-                    <select class="selectpicker form-control form-control-sample" id="vdj_genotype" data-width="100%" title="Search alleles..." data-live-search="true" data-selected-text-format="count" data-actions-box="true" multiple {{#ifEquals view_mode "detail"}}readonly{{/ifEquals}} {{#ifEquals view_mode "edit"}}disabled{{/ifEquals}}>
-                        <optgroup label="All">
-                            <option value="any" {{#unless value.vdj_genotype}}selected{{/unless}}>Any</option>
-                        </optgroup>
-                        <optgroup label="Allele">
-                        </optgroup>
-                    </select>
+                <div class="form-row project-subject-row" id="genotype-undocumented">
+                    <div class="col-md-1 form-group" style="display: flex; align-items: center;">Undocumented:</div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-undocumented-tra" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-undocumented-trb" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-undocumented-trg" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-undocumented-trd" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-undocumented-igh" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-undocumented-igk" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-undocumented-igl" placeholder="">
+                    </div>
                 </div>
-
-                <div class="form-group col-md-3">
-                    <label for="mhc_genotype">
-                        <!-- <span> -->
-                            <!-- Tooltip -->
-                        <!-- {{{FieldStar "CellProcessing" "mhc_genotype"}}} -->
-                        <!-- </span> -->
-                        <!-- Popover -->
-                        <!-- {{{FieldHelpPopover "CellProcessing" "mhc_genotype"}}} -->
-                        MHC Genotype:
-                    </label>
-                    <select class="selectpicker form-control form-control-sample" id="mhc_genotype" data-width="100%" title="Search alleles..." data-live-search="true" data-selected-text-format="count" data-actions-box="true" multiple {{#ifEquals view_mode "detail"}}readonly{{/ifEquals}}  {{#ifEquals view_mode "edit"}}disabled{{/ifEquals}}>
-                        <optgroup label="All">
-                            <option value="any" {{#unless value.mhc_genotype}}selected{{/unless}}>Any</option>
-                        </optgroup>
-                        <optgroup label="Allele">
-                        </optgroup>
-                    </select>
+                <div class="form-row project-subject-row" id="genotype-inference">
+                    <div class="col-md-1 form-group" style="display: flex; align-items: center;">Inference Process:</div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-tra" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-trb" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-trg" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-trd" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-igh" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-igk" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-igl" placeholder="">
+                    </div>
+                </div>
+                <div class="form-row project-subject-row" id="genotype-titles-mhc">
+                    <div class="col-md-1 form-group form-group"><b>MHC Genotype:</b></div>
+                    <div class="col-md form-group form-group" style="text-align: center;">MHC Class 1</div>
+                    <div class="col-md form-group form-group" style="text-align: center;">MHC Class 2</div>
+                    <div class="col-md form-group form-group" style="text-align: center;">MHC Class 3</div>
+                    <div class="col-md form-group form-group" style="text-align: center;"></div>
+                    <div class="col-md form-group form-group" style="text-align: center;"></div>
+                    <div class="col-md form-group form-group" style="text-align: center;"></div>
+                    <div class="col-md form-group form-group" style="text-align: center;"></div>
+                </div>
+                <div class="form-row project-subject-row" id="genotype-mhc">
+                    <div class="col-md-1 form-group" style="display: flex; align-items: center;">Documented:</div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-mhc-class1" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3"></select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-mhc-class2" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3"></select>
+                    </div>
+                    <div class="col-md form-group form-group">
+                        <select class="selectpicker form-control" id="genotype-mhc-class3" multiple data-live-search="true" data-actions-box="true" data-selected-text-format="count > 3"></select>
+                    </div>
+                    <div class="col-md form-group"></div>
+                    <div class="col-md form-group"></div>
+                    <div class="col-md form-group"></div>
+                    <div class="col-md form-group"></div>
+                </div>
+                <div class="form-row project-subject-row" id="genotype-mhc-inference">
+                    <div class="col-md-1 form-group" style="display: flex; align-items: center;">Inference Process:</div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-mhc-class1" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-mhc-class2" placeholder="">
+                    </div>
+                    <div class="col-md form-group">
+                        <input type="text" class="form-control form-control-subject" id="genotype-inference-mhc-class3" placeholder="">
+                    </div>
+                    <div class="col-md form-group"></div>
+                    <div class="col-md form-group"></div>
+                    <div class="col-md form-group"></div>
+                    <div class="col-md form-group"></div>
                 </div>
             </div>
         </form>

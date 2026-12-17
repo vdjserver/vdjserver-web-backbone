@@ -133,7 +133,8 @@ var SubjectDetailView = Marionette.View.extend({
             pointMode: pointMode,
             sex_enum: sex.enum,
             subject_ids: subject_ids,
-            species: EnvironmentConfig.species
+            species: EnvironmentConfig.species,
+            value: value
         }
     },
 
@@ -159,6 +160,16 @@ var SubjectDetailView = Marionette.View.extend({
             this.controller.showProjectSubjectsList();
         },
         'click #project-subject-duplicate': function(e) { this.controller.duplicateSubject(e, this.model); },
+        'click #project-subject-add-genotype': function(e) {
+            $('#genotype').attr('hidden', false);
+            $('#project-subject-add-genotype').attr('hidden', true);
+            $('#project-subject-delete-genotype').attr('hidden', false);
+        },
+        'click #project-subject-delete-genotype': function(e) {
+            $('#genotype').attr('hidden', true);
+            $('#project-subject-add-genotype').attr('hidden', false);
+            $('#project-subject-delete-genotype').attr('hidden', true);
+        },
         'click #project-subject-add-diagnosis': function(e) { this.controller.addDiagnosis(e, this.model); },
         'click #project-subject-detail-duplicate-diagnosis': function(e) { this.controller.duplicateDiagnosis(e, this.model); },
         'click #project-subject-detail-delete-diagnosis': function(e) { this.controller.deleteDiagnosis(e, this.model); },
@@ -221,7 +232,17 @@ var SubjectDetailView = Marionette.View.extend({
 
     updateOntology: function(e) {
         this.model.updateField(e.target.name, { id: e.target.selectedOptions[0]['id'], label: e.target.value });
-        if (e.target.name === 'species') this.updateGenotypes(e);
+        if (e.target.name === 'species') {
+            var species_id = e.target.selectedOptions[0].id;
+            if (species_id == 'NCBITAXON:9606') {
+                $('#strain_name').attr('disabled', true);
+                $('#human_specific_traits').attr('hidden', false);
+            } else {
+                $('#strain_name').attr('disabled', false);
+                $('#human_specific_traits').attr('hidden', true);
+            }
+            this.updateGenotypes(e);
+        }
     },
 
     // special handling to update disease diagnosis
@@ -239,54 +260,61 @@ var SubjectDetailView = Marionette.View.extend({
 
     updateGenotypes: function(e) {
         var species_id = e.target.selectedOptions[0].id;
-        var germlineAlleles = [];
 
-        const $vdj = $('#vdj_genotype');
-        const $mhc = $('#mhc_genotype');
+        const $genotype = $('#genotype');
+        const $addGenotypeButton = $('#project-subject-add-genotype');
+        const $deleteGenotypeButton = $('#project-subject-delete-genotype');
 
-        $vdj.find('optgroup[label="Allele"]').empty();
-        $mhc.find('optgroup[label="Allele"]').empty();
-        
         if (species_id) {
-            $vdj.attr('disabled', false);
-            $mhc.attr('disabled', false);
 
             var germline = GermlineLabels[species_id]
 
             if (germline) {
+                $addGenotypeButton.attr('disabled', false);
+
                 ['TRA', 'TRB', 'TRG', 'TRD', 'IGH', 'IGK', 'IGL'].forEach(locus => {
-                    ['V', 'J'].forEach(region => {
-                        if (germline[locus])
-                            if (germline[locus][region])
-                                if (germline[locus][region].allele) 
-                                    germlineAlleles.push(...Object.values(germline[locus][region].allele));
+                    var $documentedPicker = $('#genotype-documented-' + locus.toLowerCase());
+                    var $deletedPicker = $('#genotype-deleted-' + locus.toLowerCase());
+                    $documentedPicker.find('optgroup[label="V"]').empty();
+                    $documentedPicker.find('optgroup[label="J"]').empty();
+                    $deletedPicker.find('optgroup[label="V"]').empty();
+                    $deletedPicker.find('optgroup[label="J"]').empty();
+
+                    ['V', 'J'].forEach(segment => {
+                        if (germline[locus]) {
+                            if (germline[locus][segment]) {
+                                if (germline[locus][segment]["allele"]) {
+                                    var $documentedAlleles = $documentedPicker.find('optgroup[label="' + segment + '"]');
+                                    var $deletedAlleles = $deletedPicker.find('optgroup[label="' + segment + '"]');
+                                    germline[locus][segment]["allele"].forEach(allele => {
+                                        $documentedAlleles.append(
+                                            $('<option>', { value: allele, text: allele })
+                                        );
+                                        $deletedAlleles.append(
+                                            $('<option>', { value: allele, text: allele })
+                                        );
+                                    });
+                                } else return;
+                            } else return;
+                        } else return;
                     });
+
+                    $documentedPicker.selectpicker('refresh');
+                    $deletedPicker.selectpicker('refresh');
                 });
 
-                if (germlineAlleles) {
-                    germlineAlleles.forEach(allele => {
-                        $vdj.find('optgroup[label="Allele"]').append(
-                            $('<option>', {
-                                value: allele,
-                                text: allele
-                            })
-                        );
-                        $mhc.find('optgroup[label="Allele"]').append(
-                            $('<option>', {
-                                value: allele,
-                                text: allele
-                            })
-                        );
-                    });
-                }
+            } else{
+                $genotype.attr('hidden', true);
+                $deleteGenotypeButton.attr('hidden', true);
+                $addGenotypeButton.attr('hidden', false);
+                $addGenotypeButton.attr('disabled', true);
             }
         } else {
-            $vdj.attr('disabled', true);
-            $mhc.attr('disabled', true);
+            $genotype.attr('hidden', true);
+            $deleteGenotypeButton.attr('hidden', true);
+            $addGenotypeButton.attr('hidden', false);
+            $addGenotypeButton.attr('disabled', true);
         }
-
-        $vdj.selectpicker('refresh');
-        $mhc.selectpicker('refresh');
     }
 });
 
