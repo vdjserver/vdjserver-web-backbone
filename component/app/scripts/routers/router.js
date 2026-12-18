@@ -251,18 +251,36 @@ export default Backbone.Router.extend({
 
     createAccount: function() {
         if(EnvironmentConfig.debug.account) console.log('createAccount route');
+        if (EnvironmentConfig.agave.maintenance &&
+           (EnvironmentConfig.agave.maintenanceType.filesys ||
+            EnvironmentConfig.agave.maintenanceType.login)) {
+            this.authLogout();
+            return;
+        }
 
         App.AppController.showCreateAccountPage();
     },
 
     forgotPassword: function(reset_code) {
         if(EnvironmentConfig.debug.account) console.log('forgotPassword route');
+        if (EnvironmentConfig.agave.maintenance &&
+           (EnvironmentConfig.agave.maintenanceType.filesys ||
+            EnvironmentConfig.agave.maintenanceType.login)) {
+            this.authLogout();
+            return;
+        }
 
         App.AppController.showForgotPasswordPage(reset_code);
     },
 
     verificationPending: function(verify_code) {
         if(EnvironmentConfig.debug.account) console.log('verificationPending route');
+        if (EnvironmentConfig.agave.maintenance &&
+           (EnvironmentConfig.agave.maintenanceType.filesys ||
+            EnvironmentConfig.agave.maintenanceType.login)) {
+            this.authLogout();
+            return;
+        }
 
         App.AppController.showVerificationPendingPage(verify_code);
     },
@@ -296,7 +314,13 @@ export default Backbone.Router.extend({
 
     // Project Summary List
     projectList: function() {
-        if(EnvironmentConfig.debug.project.overview) console.log('projectList route');
+        if (EnvironmentConfig.debug.project.overview) console.log('projectList route');
+        if (EnvironmentConfig.agave.maintenance &&
+           (EnvironmentConfig.agave.maintenanceType.filesys ||
+            EnvironmentConfig.agave.maintenanceType.login)) {
+            this.authLogout();
+            return;
+        }
 
         // check to see if redirect route after login
         if (this.redirectRoute) {
@@ -309,9 +333,41 @@ export default Backbone.Router.extend({
         }
     },
 
+    // For Create a Project Page
+    createPage: function() {
+        if(EnvironmentConfig.debug.project.overview) console.log('createPage route');
+        if (EnvironmentConfig.agave.maintenance &&
+           (EnvironmentConfig.agave.maintenanceType.filesys ||
+            EnvironmentConfig.agave.maintenanceType.login)) {
+            this.authLogout();
+            return;
+        }
+
+        var destinationRoute = function() {
+            App.AppController.showCreatePage();
+        };
+        this.routeWithTokenRefreshCheck(destinationRoute);
+    },
+
+    // Files List
+    // filesList: function() {
+    //     if(EnvironmentConfig.debug.project.files) ('filesList route');
+    //
+    //     var destinationRoute = function() {
+    //         App.AppController.showFilesPage();
+    //     };
+    //     _routeWithTokenRefreshCheck(destinationRoute);
+    // },
+
     // For Single Project Page
     projectPage: function(projectUuid, page) {
         if(EnvironmentConfig.debug.project.overview) console.log('projectPage route');
+        if (EnvironmentConfig.agave.maintenance &&
+           (EnvironmentConfig.agave.maintenanceType.filesys ||
+            EnvironmentConfig.agave.maintenanceType.login)) {
+            this.authLogout();
+            return;
+        }
 
         var destinationRoute = function() {
             App.AppController.showProjectPage(projectUuid, page);
@@ -367,50 +423,45 @@ export default Backbone.Router.extend({
     // Community Studies
     communityPage: function(queryString) {
         if(EnvironmentConfig.debug.community) console.log('communityPage route');
+        if (EnvironmentConfig.agave.maintenance &&
+            EnvironmentConfig.agave.maintenanceType.filesys) {
+            this.authLogout();
+            return;
+        }
         App.AppController.showCommunityPage(queryString);
     },
     communityPageUuid: function(projectUuid) {
         if(EnvironmentConfig.debug.community) console.log('communityPageUuid: ' + projectUuid);
+        if (EnvironmentConfig.agave.maintenance &&
+            EnvironmentConfig.agave.maintenanceType.filesys) {
+            this.authLogout();
+            return;
+        }
         App.AppController.showCommunityPage(null, projectUuid);
     },
 
     // Community Filter
 
     // Create Community Chart Page
-    addCommChart: function() {
-        if(EnvironmentConfig.debug.community) console.log('addCommChart route');
+    // addCommChart: function() {
+    //     if(EnvironmentConfig.debug.community) console.log('addCommChart route');
 
-        App.AppController.showAddChart();
-    },
+    //     App.AppController.showAddChart();
+    // },
 
     // AKC airrkb Studies
     airrkbPage: function() {
         if(EnvironmentConfig.debug.airrkb) console.log('airrkbPage route');
+        if (EnvironmentConfig.agave.maintenance &&
+            EnvironmentConfig.agave.maintenanceType.airrkb) {
+            this.authLogout();
+            return;
+        }
         App.AppController.showAirrkbPage()
     },
     // airrkbPageCDR3: function(cdr3) {
     //     console.log('airrkbPageCDR3: ' + cdr3);
     //     App.AppController.showAirrkbPage(null, projectUuid);
-    // },
-
-    // For Create a Project Page
-    createPage: function() {
-        if(EnvironmentConfig.debug.project.overview) console.log('createPage route');
-
-        var destinationRoute = function() {
-            App.AppController.showCreatePage();
-        };
-        this.routeWithTokenRefreshCheck(destinationRoute);
-    },
-
-    // Files List
-    // filesList: function() {
-    //     if(EnvironmentConfig.debug.project.files) ('filesList route');
-    //
-    //     var destinationRoute = function() {
-    //         App.AppController.showFilesPage();
-    //     };
-    //     _routeWithTokenRefreshCheck(destinationRoute);
     // },
 
     // Auth
@@ -423,6 +474,11 @@ export default Backbone.Router.extend({
     //
     adminPage: function(page) {
         if(EnvironmentConfig.debug.admin) console.log('adminPage route:', page);
+        if (EnvironmentConfig.agave.maintenance &&
+            EnvironmentConfig.agave.maintenanceType.login) {
+            this.authLogout();
+            return;
+        }
 
         var that = this;
         var destinationRoute = function() {
