@@ -351,6 +351,7 @@ export default Marionette.View.extend({
 
     // construct filters from view state
     extractFilters() {
+        const validAARegex = /[^ACDEFGHIKLMNPQRSTUVWY]/gi;
         var filters = { 
             "receptor_type": null, "host_species": null, "junction1": null, "v1": null, "j1": null, "junction2": null, "v2": null, "j2": null,
             "epitope_sequence_aa": null, "genotype_allele_set": [], 'full_text_search': null, 'publication': null
@@ -365,7 +366,7 @@ export default Marionette.View.extend({
 
         if (filters['receptor_type'] == 'alpha-beta') {
             var junction1 = $('#alpha-junction').val();
-            if (junction1.length > 0) filters['junction1'] = junction1.toUpperCase();
+            if (junction1.length > 0) filters['junction1'] = junction1.replace(validAARegex, '').toUpperCase();
             var v1 = $('#alpha-v-selectpicker').val()
             if (v1 != 'any') {
                 filters['v1'] = v1;
@@ -378,7 +379,7 @@ export default Marionette.View.extend({
             }
 
             var junction2 = $('#beta-junction').val();
-            if (junction2.length > 0) filters['junction2'] = junction2.toUpperCase();
+            if (junction2.length > 0) filters['junction2'] = junction2.replace(validAARegex, '').toUpperCase();
             var v2 = $('#beta-v-selectpicker').val()
             if (v2 != 'any') {
                 filters['v2'] = v2;
