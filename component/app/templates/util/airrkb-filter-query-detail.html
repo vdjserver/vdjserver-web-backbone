@@ -202,10 +202,10 @@
                                                     <optgroup label="All">
                                                         <option value="any" {{#unless filters.j1}}selected{{/unless}}>Any</option>
                                                     </optgroup>
-                                                    <!-- ><optgroup label="Family">
+                                                    <optgroup label="Family">
                                                         {{#each germline_labels.TRA.J.subgroup}}
                                                             <option value={{this}} {{#ifEquals this ../filters.j1}}selected{{/ifEquals}}>{{this}}</option>
-                                                        {{/each}} -->
+                                                        {{/each}}
                                                     </optgroup>
                                                     <optgroup label="Gene">
                                                         {{#each germline_labels.TRA.J.gene}}
@@ -224,10 +224,10 @@
                                                     <optgroup label="All">
                                                         <option value="any" {{#unless filters.j1}}selected{{/unless}}>Any</option>
                                                     </optgroup>
-                                                    <!-- ><optgroup label="Family">
+                                                    <optgroup label="Family">
                                                         {{#each germline_labels.TRG.J.subgroup}}
                                                             <option value={{this}} {{#ifEquals this ../filters.j1}}selected{{/ifEquals}}>{{this}}</option>
-                                                        {{/each}} -->
+                                                        {{/each}}
                                                     </optgroup>
                                                     <optgroup label="Gene">
                                                         {{#each germline_labels.TRG.J.gene}}
@@ -674,8 +674,8 @@
     
                         <div class="col">
                             <!-- *** Once cell type is working, remove input and uncomment select -->
-                            <input type="text" class="form-control form-control-filter-query cellTypeAutoSelect" id="filter-query-cell-type" placeholder="Ex: Monocyte" disabled>
-                            <!-- <select type="text" class="form-control form-control-filter-query cellTypeAutoSelect" id="filter-query-cell-type" placeholder="Ex: Monocyte" disabled>
+                            <input type="text" class="form-control form-control-filter-query cellTypeAutoSelect" id="filter-query-cell-type" placeholder="Ex: Plasmablast" disabled>
+                            <!-- <select type="text" class="form-control form-control-filter-query cellTypeAutoSelect" id="filter-query-cell-type" placeholder="Ex: Plasmablast" disabled>
                             </select> -->
                         </div>
                     </div>
