@@ -30,6 +30,8 @@ import Handlebars from 'handlebars';
 import OntologySearchView from 'Scripts/views/utilities/ontology-search-view';
 import { airr } from 'airr-js';
 
+import GermlineLabels from 'Scripts/utilities/germline-labels/germline-labels.js';
+
 // subject summary view
 import summary_template from 'Templates/project/subjects/project-subjects-summary.html';
 var SubjectSummaryView = Marionette.View.extend({
@@ -171,6 +173,12 @@ var SubjectDetailView = Marionette.View.extend({
         });
 
         $('[data-toggle="tooltip"]').tooltip();
+
+        // init boostrap-select
+        $('.selectpicker').selectpicker();
+
+        // $('#vdj_genotype').attr('disabled', true);
+        // $('#mhc_genotype').attr('disabled', true);
     },
 
     updateField: function(e) {
@@ -213,6 +221,7 @@ var SubjectDetailView = Marionette.View.extend({
 
     updateOntology: function(e) {
         this.model.updateField(e.target.name, { id: e.target.selectedOptions[0]['id'], label: e.target.value });
+        if (e.target.name === 'species') this.updateGenotypes(e);
     },
 
     // special handling to update disease diagnosis
@@ -228,6 +237,57 @@ var SubjectDetailView = Marionette.View.extend({
         this.model.updateDiagnosisField(index, e.target.name, e.target.value);
     },
 
+    updateGenotypes: function(e) {
+        var species_id = e.target.selectedOptions[0].id;
+        var germlineAlleles = [];
+
+        const $vdj = $('#vdj_genotype');
+        const $mhc = $('#mhc_genotype');
+
+        $vdj.find('optgroup[label="Allele"]').empty();
+        $mhc.find('optgroup[label="Allele"]').empty();
+        
+        if (species_id) {
+            $vdj.attr('disabled', false);
+            $mhc.attr('disabled', false);
+
+            var germline = GermlineLabels[species_id]
+
+            if (germline) {
+                ['TRA', 'TRB', 'TRG', 'TRD', 'IGH', 'IGK', 'IGL'].forEach(locus => {
+                    ['V', 'J'].forEach(region => {
+                        if (germline[locus])
+                            if (germline[locus][region])
+                                if (germline[locus][region].allele) 
+                                    germlineAlleles.push(...Object.values(germline[locus][region].allele));
+                    });
+                });
+
+                if (germlineAlleles) {
+                    germlineAlleles.forEach(allele => {
+                        $vdj.find('optgroup[label="Allele"]').append(
+                            $('<option>', {
+                                value: allele,
+                                text: allele
+                            })
+                        );
+                        $mhc.find('optgroup[label="Allele"]').append(
+                            $('<option>', {
+                                value: allele,
+                                text: allele
+                            })
+                        );
+                    });
+                }
+            }
+        } else {
+            $vdj.attr('disabled', true);
+            $mhc.attr('disabled', true);
+        }
+
+        $vdj.selectpicker('refresh');
+        $mhc.selectpicker('refresh');
+    }
 });
 
 // Container view for subject detail

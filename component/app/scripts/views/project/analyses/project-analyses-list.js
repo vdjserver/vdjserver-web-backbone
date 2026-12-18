@@ -406,7 +406,7 @@ var AnalysisDetailView = Marionette.View.extend({
         if (e) {
             this.toolName = e.target.name;  
         } else {
-            let workflow_mode = this.controller.controller.projectAnalysesController.analysisList.at(0).get('value')['workflow_mode'];
+            let workflow_mode = this.model.get('value')['workflow_mode'];
             if (workflow_mode in EnvironmentConfig.apps) {
                 this.toolName = workflow_mode;
             } else if (workflow_mode in EnvironmentConfig.workflows) {
